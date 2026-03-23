@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agenda Móvil</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .app-container { max-width: 480px; margin: auto; min-height: 100vh; background: #fff; }
+    </style>
+</head>
+<body class="bg-light">
+    <div class="app-container shadow p-3">
+        <h4 class="text-center mb-4 text-primary">Mi primera API</h4>
+
+        <div class="mb-3">
+            <input type="text" id="n" class="form-control mb-2" placeholder="Nombre">
+            <input type="tel" id="t" class="form-control mb-2" placeholder="Teléfono">
+            <button onclick="guardar()" class="btn btn-primary w-100">Guardar</button>
+        </div>
+
+        <div id="lista" class="list-group list-group-flush"></div>
+    </div>
+
+    <script>
+        const URL_API = "http://localhost:8080/api/contactos";
+
+        async function cargar() {
+            try {
+                const res = await fetch(URL_API);
+                const data = await res.json();
+                document.getElementById("lista").innerHTML = data.map(c => `
+                    <div class="list-group-item">
+                        <strong>${c.nombre}</strong><br>
+                        <small class="text-muted">${c.telefono}</small>
+                    </div>
+                `).join('');
+            } catch (e) {
+                document.getElementById("lista").innerHTML =
+                    `<p class="text-danger text-center mt-3">No se pudo conectar al servidor.</p>`;
+            }
+        }
+
+        async function guardar() {
+            const nombre = document.getElementById("n").value.trim();
+            const telefono = document.getElementById("t").value.trim();
+            if (!nombre || !telefono) return;
+
+            try {
+                await fetch(URL_API, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nombre, telefono })
+                });
+                document.getElementById("n").value = "";
+                document.getElementById("t").value = "";
+                cargar();
+            } catch (e) {
+                alert("Error al guardar el contacto.");
+            }
+        }
+
+        cargar();
+    </script>
+</body>
+</html>
